@@ -1,166 +1,313 @@
+import { useState } from "react";
 import { Section } from "./Section";
+import { skillCategories, type SkillCategory } from "@/data/profile";
+import { Cpu, Code2, Database, Cloud, Rocket, Radio, CheckCircle2 } from "lucide-react";
 
-const skillData = {
-  Programming: ["Python", "C", "C++", "Java", "SQL"],
-  AI_ML: ["Machine Learning", "Deep Learning", "Neural Networks", "Transformers", "Computer Vision", "NLP", "GANs", "LLMs", "RAG", "AI Agents", "Multi-Agent Systems"],
-  Data: ["ETL", "Data Warehousing", "Data Modeling", "Feature Engineering", "EDA", "Apache Spark", "PySpark", "Hadoop"],
-  Cloud: ["AWS", "Azure", "Firebase", "BigQuery", "SageMaker", "Bedrock"],
-  Software_Engineering: ["Agile", "SDLC", "Docker", "Git/GitHub", "FastAPI", "PyTorch", "TensorFlow", "Scikit-learn"],
-};
-
-const nodeColors: Record<string, string> = {
-  Programming: "border-cyan-500",
-  Cloud: "border-blue-500",
-  Data: "border-orange-500",
-  AI_ML: "border-purple-500",
-  Software_Engineering: "border-emerald-500",
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  programming: Code2,
+  data: Database,
+  cloud: Cloud,
+  "ai-ml": Cpu,
+  engineering: Rocket,
 };
 
 export function Skills() {
+  const [selectedId, setSelectedId] = useState<string>("ai-ml");
+  const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
+
+  const byId = Object.fromEntries(skillCategories.map((c) => [c.id, c])) as Record<
+    string,
+    SkillCategory
+  >;
+
+  const inputLayers = [byId["programming"], byId["data"], byId["cloud"]].filter(Boolean);
+  const coreLayer = byId["ai-ml"];
+  const outputLayer = byId["engineering"];
+  const activeCategory = byId[selectedId] ?? coreLayer;
+  const totalSkills = skillCategories.reduce((acc, c) => acc + c.skills.length, 0);
+
   return (
     <Section
       id="skills"
-      eyebrow="Skills · n8n Workflow"
-      title={<>Technical <span className="text-gradient">Skills</span>.</>}
-      intro="A comprehensive visual workflow map demonstrating how my skills interconnect to build full-stack intelligent systems."
+      eyebrow="Neural Stack Architecture"
+      title={
+        <>
+          Technical <span className="text-gradient">Skills</span>.
+        </>
+      }
+      intro="An interactive system blueprint mapping how foundations, data pipelines, and cloud platforms feed into my core AI engine and production delivery."
     >
-      {/* DESKTOP VIEW */}
-      <div className="hidden md:block relative w-full aspect-[5/3] max-h-[750px] max-w-6xl mx-auto overflow-visible mt-2">
-        
-        {/* SVG Connections */}
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none z-0">
-          {[
-            { d: "M 20 50 C 23 50, 23 25, 26 25", color: "#06b6d4" }, // Prog to Cloud
-            { d: "M 20 50 C 23 50, 23 75, 26 75", color: "#06b6d4" }, // Prog to Data
-            { d: "M 46 25 C 49 25, 49 50, 52 50", color: "#3b82f6" }, // Cloud to AI
-            { d: "M 46 75 C 49 75, 49 50, 52 50", color: "#f97316" }, // Data to AI
-            { d: "M 78 50 L 82 50", color: "#a855f7" },               // AI to SE
-          ].map((path, i) => (
-            <path 
-              key={i}
-              d={path.d} 
-              fill="none" 
-              stroke={path.color} 
-              strokeWidth="0.4" 
-              className="opacity-80"
-            />
-          ))}
-        </svg>
+      {/* Blueprint Shell */}
+      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#040915]/90 backdrop-blur-2xl shadow-[0_24px_80px_-30px_rgba(0,0,0,0.85)]">
+        {/* Subtle blueprint dot grid */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(56, 189, 248, 0.35) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        />
 
-        {/* Nodes positioned precisely by their vertical center (y) to match SVG lines perfectly */}
-        <N8nNode 
-          title="Programming" sub="Trigger: Source" cat="Programming" 
-          x={2} y={50} width={18} isTrigger
-        />
-        <N8nNode 
-          title="Cloud Computing" sub="Infrastructure" cat="Cloud" 
-          x={26} y={25} width={20} 
-        />
-        <N8nNode 
-          title="Data Engineering" sub="Pipeline & ETL" cat="Data" 
-          x={26} y={75} width={20} 
-        />
-        <N8nNode 
-          title="AI & Machine Learning" sub="Intelligence Engine" cat="AI_ML" 
-          x={52} y={50} width={26} 
-        />
-        <N8nNode 
-          title="Software Engineering" sub="Delivery & Deployment" cat="Software_Engineering" 
-          x={82} y={50} width={16} 
-        />
-      </div>
-
-      {/* MOBILE VIEW */}
-      <div className="md:hidden flex flex-col gap-10 relative py-8 px-4 mt-2">
-        <div className="absolute left-1/2 -translate-x-1/2 top-10 bottom-10 w-0.5 bg-white/10" />
-        
-        {[
-          { title: "Programming", sub: "Trigger", cat: "Programming" },
-          { title: "Cloud Computing", sub: "Infrastructure", cat: "Cloud" },
-          { title: "Data Engineering", sub: "Pipeline", cat: "Data" },
-          { title: "AI & ML", sub: "Intelligence", cat: "AI_ML" },
-          { title: "Software Engineering", sub: "Delivery", cat: "Software_Engineering" },
-        ].map((node) => (
-          <div key={node.cat} className="relative z-10 w-full max-w-[280px] mx-auto flex flex-col items-center">
-            <div className={`bg-[#202428]/90 backdrop-blur-md border ${nodeColors[node.cat]} rounded-2xl p-5 shadow-xl relative w-full mb-3 h-auto`}>
-              <div className="flex flex-wrap justify-center gap-2 h-auto">
-                {skillData[node.cat as keyof typeof skillData].map(skill => (
-                  <span key={skill} className="px-2 py-1 bg-[#111] border border-white/5 rounded text-[11px] sm:text-xs text-white/90">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-              <div className={`absolute bottom-2 right-2 w-4 h-4 ${nodeColors[node.cat].replace('border-', 'bg-')} rounded-full flex items-center justify-center`}>
-                <svg className="w-3 h-3 text-[#202428]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={4}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
-              </div>
-            </div>
-            <div className="text-center font-bold text-white/90 text-base">{node.title}</div>
-            <div className="text-center text-white/50 text-xs">{node.sub}</div>
+        {/* Blueprint Top Bar */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-white/[0.02] px-5 py-3.5">
+          <div className="flex items-center gap-2.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-cyan-400/80" />
+            <span className="h-2.5 w-2.5 rounded-full bg-purple-400/80" />
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+            <span className="ml-2 font-mono text-xs text-white/60">
+              architecture://megavarshan/ai-stack
+            </span>
           </div>
-        ))}
+          <div className="flex items-center gap-3 font-mono text-[11px] text-white/50">
+            <span>{skillCategories.length} layers</span>
+            <span>·</span>
+            <span>{totalSkills} capabilities</span>
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[var(--neon)]">
+              <Radio className="h-3 w-3 animate-pulse" />
+              Click any node to inspect
+            </span>
+          </div>
+        </div>
+
+        {/* Interactive Graph Canvas */}
+        <div className="relative z-10 p-5 sm:p-8">
+          {/* Desktop Animated Signal Pathways SVG */}
+          <svg
+            viewBox="0 0 1000 500"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 hidden lg:block h-full w-full z-0"
+          >
+            <defs>
+              <filter id="signal-glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            {[
+              { id: "p-prog", d: "M 315 100 C 375 100, 365 250, 410 250", color: "#22d3ee", active: selectedId === "programming" || selectedId === "ai-ml", dur: "2.8s" },
+              { id: "p-data", d: "M 315 250 C 365 250, 365 250, 410 250", color: "#f97316", active: selectedId === "data" || selectedId === "ai-ml", dur: "2.4s" },
+              { id: "p-cloud", d: "M 315 400 C 375 400, 365 250, 410 250", color: "#3b82f6", active: selectedId === "cloud" || selectedId === "ai-ml", dur: "3.1s" },
+              { id: "p-out", d: "M 620 262 L 705 262", color: "#10b981", active: selectedId === "ai-ml" || selectedId === "engineering", dur: "1.9s" },
+            ].map((wire) => (
+              <g key={wire.id}>
+                <path
+                  id={wire.id}
+                  d={wire.d}
+                  fill="none"
+                  stroke={wire.color}
+                  strokeWidth={wire.active ? 2.5 : 1.5}
+                  strokeDasharray="6 6"
+                  opacity={wire.active ? 0.75 : 0.25}
+                />
+                <circle r={wire.active ? 4 : 2.5} fill={wire.color} filter="url(#signal-glow)">
+                  <animateMotion dur={wire.dur} repeatCount="indefinite">
+                    <mpath href={`#${wire.id}`} />
+                  </animateMotion>
+                </circle>
+              </g>
+            ))}
+          </svg>
+
+          {/* 3-Column Responsive Architecture Layout */}
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+            {/* COL 1: INPUT LAYERS (Programming, Data, Cloud) */}
+            <div className="lg:col-span-4 flex flex-col gap-4">
+              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/40 px-1">
+                01 / Foundations & Infra
+              </div>
+              {inputLayers.map((cat) => (
+                <LayerNode
+                  key={cat.id}
+                  cat={cat}
+                  isSelected={selectedId === cat.id}
+                  onSelect={() => setSelectedId(cat.id)}
+                  onHoverSkill={setHoveredSkill}
+                  portRight
+                />
+              ))}
+            </div>
+
+            {/* COL 2: CENTRAL NEURAL ENGINE (AI / ML / GenAI) */}
+            <div className="lg:col-span-4 flex flex-col gap-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-purple-300/70 px-1 lg:text-center">
+                02 / Intelligence Core
+              </div>
+              {coreLayer && (
+                <LayerNode
+                  cat={coreLayer}
+                  isSelected={selectedId === coreLayer.id}
+                  onSelect={() => setSelectedId(coreLayer.id)}
+                  onHoverSkill={setHoveredSkill}
+                  featured
+                  portLeft
+                  portRight
+                />
+              )}
+            </div>
+
+            {/* COL 3: OUTPUT / PRODUCTION DELIVERY */}
+            <div className="lg:col-span-4 flex flex-col gap-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-emerald-300/70 px-1 lg:text-right">
+                03 / Production Delivery
+              </div>
+              {outputLayer && (
+                <LayerNode
+                  cat={outputLayer}
+                  isSelected={selectedId === outputLayer.id}
+                  onSelect={() => setSelectedId(outputLayer.id)}
+                  onHoverSkill={setHoveredSkill}
+                  portLeft
+                />
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Live Signal Trace Footer */}
+        <div className="relative z-10 border-t border-white/10 bg-black/40 px-5 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="h-2.5 w-2.5 rounded-full shrink-0 animate-pulse"
+              style={{
+                backgroundColor: activeCategory.accent,
+                boxShadow: `0 0 10px ${activeCategory.accent}`,
+              }}
+            />
+            <div className="text-xs sm:text-sm text-white/85 truncate">
+              <span className="font-mono text-white/45 mr-2">ACTIVE NODE:</span>
+              <span className="font-semibold text-white">
+                {hoveredSkill ? `${hoveredSkill} (${activeCategory.title})` : activeCategory.title}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-white/40">
+              Proven in:
+            </span>
+            {activeCategory.appliedIn.map((item) => (
+              <span
+                key={item}
+                className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] border border-white/10 px-2.5 py-0.5 text-[11px] text-white/80"
+              >
+                <CheckCircle2
+                  className="h-3 w-3 shrink-0"
+                  style={{ color: activeCategory.accent }}
+                />
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
     </Section>
   );
 }
 
-function N8nNode({ title, sub, cat, x, y, width, isTrigger }: any) {
-  const borderColor = nodeColors[cat] || "border-[#10B981]";
-  const bgColor = borderColor.replace('border-', 'bg-');
+function LayerNode({
+  cat,
+  isSelected,
+  onSelect,
+  onHoverSkill,
+  featured = false,
+  portLeft = false,
+  portRight = false,
+}: {
+  cat: SkillCategory;
+  isSelected: boolean;
+  onSelect: () => void;
+  onHoverSkill: (skill: string | null) => void;
+  featured?: boolean;
+  portLeft?: boolean;
+  portRight?: boolean;
+}) {
+  const Icon = iconMap[cat.id] ?? Cpu;
 
   return (
-    <div 
-      className="absolute flex flex-col items-center group cursor-pointer z-10"
-      style={{ 
-        left: `${x}%`, 
-        top: `${y}%`, 
-        width: `${width}%`, 
-        transform: 'translateY(-50%)' // PERFECT CENTERING: Guarantees node center hits SVG 'y' precisely
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect();
+        }
       }}
+      className={`relative rounded-2xl border p-4 sm:p-5 transition-all duration-300 cursor-pointer ${
+        featured ? "bg-[#0b1224]/95 py-6" : "bg-[#080f1f]/90"
+      } ${
+        isSelected
+          ? "border-white/35 shadow-[0_0_35px_-12px_var(--node-accent)]"
+          : "border-white/10 hover:border-white/25"
+      }`}
+      style={{ "--node-accent": cat.accent } as React.CSSProperties}
     >
-      {isTrigger && (
-        <div className="absolute top-1/2 -left-8 -translate-y-1/2 text-orange-500 z-20">
-          <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        </div>
+      {/* Left Connection Port (Desktop) */}
+      {portLeft && (
+        <span
+          className="hidden lg:block absolute top-1/2 -left-1.5 -translate-y-1/2 h-3 w-3 rounded-full border-2 border-[#040915]"
+          style={{
+            backgroundColor: isSelected ? cat.accent : "#475569",
+            boxShadow: isSelected ? `0 0 10px ${cat.accent}` : "none",
+          }}
+        />
       )}
 
-      {/* Node Box - No height restriction, fully dynamic fit-content */}
-      <div className={`bg-[#202428]/90 backdrop-blur-md border ${borderColor} rounded-2xl p-4 xl:p-5 shadow-[0_0_15px_rgba(0,0,0,0.5)] relative w-full h-auto mb-0 hover:scale-[1.02] transition-transform flex flex-col`}>
-        
-        {!isTrigger && (
-          <div className="absolute top-1/2 -left-1.5 -translate-y-1/2 w-3 h-3 bg-[#555] rounded-full border-2 border-[#1e1f21] z-20" />
-        )}
-        
-        {title !== "Software Engineering" && (
-          <div className="absolute top-1/2 -right-1.5 -translate-y-1/2 w-3 h-3 bg-[#555] rounded-full border-2 border-[#1e1f21] z-20" />
-        )}
+      {/* Right Connection Port (Desktop) */}
+      {portRight && (
+        <span
+          className="hidden lg:block absolute top-1/2 -right-1.5 -translate-y-1/2 h-3 w-3 rounded-full border-2 border-[#040915]"
+          style={{
+            backgroundColor: isSelected ? cat.accent : "#475569",
+            boxShadow: isSelected ? `0 0 10px ${cat.accent}` : "none",
+          }}
+        />
+      )}
 
-        {/* Skills inside the node - Naturally wraps and pushes height */}
-        <div className="flex flex-wrap gap-1.5 md:gap-2 h-auto pb-4 content-start">
-          {skillData[cat as keyof typeof skillData].map(skill => (
-            <span 
-              key={skill} 
-              className="px-2 py-1 bg-[#111] border border-white/5 rounded text-[10px] lg:text-xs xl:text-sm text-white/90 hover:text-white hover:border-white/30 transition-colors"
-            >
-              {skill}
-            </span>
-          ))}
+      {/* Node Header */}
+      <div className="flex items-center justify-between gap-2 mb-3.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.04]"
+            style={{ color: cat.accent }}
+          >
+            <Icon className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-display text-sm sm:text-base font-semibold text-white truncate">
+              {cat.title}
+            </h3>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-white/45 truncate">
+              {cat.subtitle}
+            </p>
+          </div>
         </div>
-
-        <div className={`absolute bottom-3 right-3 w-4 h-4 xl:w-5 xl:h-5 ${bgColor} rounded-full flex items-center justify-center`}>
-          <svg className="w-3 h-3 xl:w-3.5 xl:h-3.5 text-[#202428]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={4}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-        </div>
+        <span className="font-mono text-[10px] rounded-md bg-white/[0.05] px-2 py-0.5 text-white/60 shrink-0">
+          {cat.skills.length}
+        </span>
       </div>
 
-      {/* Absolutely positioned text outside the flow so it doesn't shift the node's vertical center */}
-      <div className="absolute top-[calc(100%+8px)] left-0 w-full flex flex-col items-center pointer-events-none">
-        <div className="text-center font-bold text-white/90 text-xs xl:text-sm tracking-wide shrink-0">
-          {title}
-        </div>
-        <div className="text-center text-white/40 text-[9px] xl:text-xs mt-0.5 shrink-0">
-          {sub}
-        </div>
+      {/* Skill Chips */}
+      <div className="flex flex-wrap gap-1.5">
+        {cat.skills.map((skill) => (
+          <span
+            key={skill}
+            onMouseEnter={() => {
+              onSelect();
+              onHoverSkill(skill);
+            }}
+            onMouseLeave={() => onHoverSkill(null)}
+            className={`rounded-md border px-2 py-1 text-[11px] sm:text-xs font-medium transition-all hover:scale-105 ${cat.badgeClass}`}
+          >
+            {skill}
+          </span>
+        ))}
       </div>
     </div>
   );
